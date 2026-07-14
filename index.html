@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SafeWander — Solo Travel Safety for Women in Pakistan</title>
+<meta name="description" content="SafeWander helps women travel solo across Pakistan with confidence — live route tracking, verified stays, and a 24/7 safety network.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#241436;
+    --ink-2:#3a2159;
+    --paper:#f5f1f7;
+    --paper-2:#ffffff;
+    --marigold:#e8a33d;
+    --emerald:#1f7a5c;
+    --rose:#d64550;
+    --line:rgba(36,20,54,0.12);
+    --muted:#6b6178;
+    --max:1180px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Work Sans', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img,svg{display:block; max-width:100%;}
+  a{color:inherit; text-decoration:none;}
+  ul{list-style:none;}
+  .wrap{max-width:var(--max); margin:0 auto; padding:0 28px;}
+  h1,h2,h3,h4{font-family:'Fraunces', serif; font-weight:600; line-height:1.12; letter-spacing:-0.01em;}
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.72rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--emerald);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:14px;
+  }
+  .eyebrow::before{
+    content:"";
+    width:7px; height:7px; border-radius:50%;
+    background:var(--marigold);
+    display:inline-block;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Work Sans', sans-serif;
+    font-weight:600;
+    font-size:0.95rem;
+    padding:14px 26px;
+    border-radius:100px;
+    cursor:pointer;
+    border:1px solid transparent;
+    transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+  }
+  .btn-primary{ background:var(--ink); color:var(--paper-2); }
+  .btn-primary:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(36,20,54,0.28); }
+  .btn-ghost{ border-color:var(--line); color:var(--ink); background:transparent; }
+  .btn-ghost:hover{ background:rgba(36,20,54,0.05); }
+  .btn-light{ background:var(--marigold); color:var(--ink); }
+  .btn-light:hover{ transform:translateY(-2px); box-shadow:0 10px 24px rgba(232,163,61,0.4); }
+
+  /* ---------- ROUTE LINE (signature element) ---------- */
+  #route-svg{
+    position:absolute; top:0; left:50%; transform:translateX(-50%);
+    width:2px; height:100%; z-index:0; pointer-events:none;
+  }
+  .route-path{
+    fill:none; stroke:var(--ink); stroke-width:2;
+    stroke-dasharray:6 10; stroke-linecap:round;
+    opacity:0.16;
+  }
+  .waypoint{
+    width:11px; height:11px; border-radius:50%;
+    background:var(--marigold);
+    border:3px solid var(--paper);
+    box-shadow:0 0 0 1px var(--line);
+    position:relative; z-index:2;
+  }
+
+  /* ---------- NAV ---------- */
+  header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(245,241,247,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  nav{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:18px 28px; max-width:var(--max); margin:0 auto;
+  }
+  .logo{
+    font-family:'Fraunces', serif; font-weight:700; font-size:1.3rem;
+    display:flex; align-items:center; gap:8px;
+  }
+  .logo span{ color:var(--marigold); }
+  .nav-links{ display:flex; gap:34px; font-size:0.93rem; font-weight:500; }
+  .nav-links a{ position:relative; padding:4px 0; }
+  .nav-links a::after{
+    content:""; position:absolute; left:0; bottom:0; width:0; height:2px;
+    background:var(--marigold); transition:width .25s ease;
+  }
+  .nav-links a:hover::after{ width:100%; }
+  .nav-cta{ display:flex; align-items:center; gap:18px; }
+  .menu-toggle{ display:none; font-size:1.5rem; background:none; border:none; cursor:pointer; color:var(--ink); }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:100px 0 80px;
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid; grid-template-columns:1.1fr 0.9fr; gap:60px; align-items:center;
+    position:relative; z-index:1;
+  }
+  .hero h1{
+    font-size:clamp(2.4rem, 5vw, 3.6rem);
+    margin-bottom:22px;
+  }
+  .hero h1 em{ font-style:italic; color:var(--emerald); }
+  .hero p.lead{
+    font-size:1.13rem; color:var(--muted); max-width:480px; margin-bottom:32px;
+  }
+  .hero-actions{ display:flex; gap:16px; flex-wrap:wrap; margin-bottom:34px; }
+  .hero-trust{ display:flex; gap:26px; flex-wrap:wrap; font-family:'IBM Plex Mono', monospace; font-size:0.78rem; color:var(--muted); }
+  .hero-trust b{ color:var(--ink); font-size:0.95rem; }
+
+  .hero-visual{
+    position:relative; background:var(--ink);
+    border-radius:28px; padding:34px;
+    color:var(--paper-2);
+    min-height:420px;
+    display:flex; flex-direction:column; justify-content:space-between;
+    box-shadow:0 30px 60px rgba(36,20,54,0.25);
+  }
+  .hero-visual .card-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .pulse-dot{
+    width:12px; height:12px; border-radius:50%; background:var(--emerald);
+    box-shadow:0 0 0 0 rgba(31,122,92,0.6);
+    animation:pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(31,122,92,0.55); }
+    70%{ box-shadow:0 0 0 14px rgba(31,122,92,0); }
+    100%{ box-shadow:0 0 0 0 rgba(31,122,92,0); }
+  }
+  .status-chip{
+    font-family:'IBM Plex Mono', monospace; font-size:0.72rem;
+    display:flex; align-items:center; gap:8px;
+    background:rgba(255,255,255,0.08); padding:8px 14px; border-radius:100px;
+  }
+  .route-mock{ flex:1; display:flex; align-items:center; justify-content:center; margin:24px 0; }
+  .route-mock svg{ width:100%; height:auto; }
+  .hero-visual .card-bottom p{ font-size:0.85rem; opacity:0.75; margin-top:4px; }
+  .hero-visual .card-bottom b{ font-family:'Fraunces', serif; font-size:1.15rem; font-weight:500; }
+
+  /* ---------- TRUST STRIP ---------- */
+  .trust-strip{
+    padding:36px 0; border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+  }
+  .trust-strip .wrap{
+    display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:20px;
+  }
+  .trust-label{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--muted); white-space:nowrap;}
+  .trust-marks{ display:flex; gap:38px; flex-wrap:wrap; }
+  .trust-marks span{
+    font-family:'Fraunces', serif; font-weight:600; font-size:1rem; color:var(--ink); opacity:0.55;
+  }
+
+  /* ---------- SECTION SHELL ---------- */
+  section{ position:relative; padding:96px 0; }
+  .section-head{ max-width:640px; margin-bottom:56px; }
+  .section-head h2{ font-size:clamp(1.9rem, 3.4vw, 2.6rem); }
+  .section-head p{ color:var(--muted); font-size:1.05rem; margin-top:14px; }
+  .center{ text-align:center; margin-left:auto; margin-right:auto; }
+
+  /* ---------- STATS ---------- */
+  .stats-grid{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
+    background:var(--line); border:1px solid var(--line); border-radius:20px; overflow:hidden;
+  }
+  .stat{ background:var(--paper-2); padding:36px 28px; }
+  .stat b{
+    font-family:'Fraunces', serif; font-size:2.4rem; font-weight:600; display:block;
+    color:var(--ink);
+  }
+  .stat span{ font-size:0.88rem; color:var(--muted); }
+
+  /* ---------- FEATURES ---------- */
+  .feature-grid{
+    display:grid; grid-template-columns:repeat(3, 1fr); gap:26px;
+  }
+  .feature-card{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:18px;
+    padding:32px 28px; transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .feature-card:hover{ transform:translateY(-6px); box-shadow:0 20px 40px rgba(36,20,54,0.1); }
+  .feature-icon{
+    width:46px; height:46px; border-radius:12px; margin-bottom:20px;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--ink); color:var(--marigold); font-size:1.2rem;
+  }
+  .feature-card h3{ font-size:1.15rem; margin-bottom:10px; font-weight:600; }
+  .feature-card p{ color:var(--muted); font-size:0.95rem; }
+
+  /* ---------- JOURNEY / HOW IT WORKS (route on this section is literal) ---------- */
+  .journey{ background:var(--ink); color:var(--paper-2); border-radius:28px; margin:0 28px; padding:80px 0; }
+  .journey .wrap{ max-width:900px; }
+  .journey .section-head h2, .journey .section-head p{ color:var(--paper-2); }
+  .journey .section-head p{ opacity:0.7; }
+  .journey-steps{ position:relative; padding-left:40px; }
+  .journey-steps::before{
+    content:""; position:absolute; left:5px; top:8px; bottom:8px; width:2px;
+    background:repeating-linear-gradient(to bottom, rgba(255,255,255,0.35) 0 6px, transparent 6px 14px);
+  }
+  .step{ position:relative; padding-bottom:48px; }
+  .step:last-child{ padding-bottom:0; }
+  .step::before{
+    content:""; position:absolute; left:-40px; top:4px;
+    width:12px; height:12px; border-radius:50%;
+    background:var(--marigold); border:3px solid var(--ink); box-shadow:0 0 0 2px var(--marigold);
+  }
+  .step .stop-label{ font-family:'IBM Plex Mono', monospace; font-size:0.72rem; color:var(--marigold); letter-spacing:0.1em; text-transform:uppercase; margin-bottom:6px; }
+  .step h3{ font-size:1.3rem; margin-bottom:8px; font-weight:600; }
+  .step p{ opacity:0.72; max-width:520px; }
+
+  /* ---------- TESTIMONIALS ---------- */
+  .testi-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .testi-card{
+    background:var(--paper-2); border:1px solid var(--line); border-radius:18px; padding:30px;
+    display:flex; flex-direction:column; justify-content:space-between; min-height:220px;
+  }
+  .testi-card p.quote{ font-family:'Fraunces', serif; font-size:1.08rem; font-style:italic; color:var(--ink); margin-bottom:22px; }
+  .testi-person{ display:flex; align-items:center; gap:12px; }
+  .avatar{
+    width:38px; height:38px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Fraunces', serif; font-weight:600; color:var(--paper-2); font-size:0.9rem;
+  }
+  .testi-person div b{ display:block; font-size:0.9rem; }
+  .testi-person div span{ font-size:0.78rem; color:var(--muted); }
+
+  /* ---------- ABOUT / MISSION ---------- */
+  .about-grid{ display:grid; grid-template-columns:0.9fr 1.1fr; gap:60px; align-items:center; }
+  .about-visual{
+    background:linear-gradient(155deg, var(--ink), var(--ink-2));
+    border-radius:24px; min-height:340px; padding:36px; color:var(--paper-2);
+    display:flex; flex-direction:column; justify-content:flex-end; position:relative; overflow:hidden;
+  }
+  .about-visual .quote-big{ font-family:'Fraunces', serif; font-size:1.4rem; font-style:italic; line-height:1.35; }
+  .about-copy p{ color:var(--muted); margin-bottom:18px; font-size:1.02rem; }
+  .about-copy .signature-line{ font-family:'IBM Plex Mono', monospace; font-size:0.8rem; color:var(--emerald); margin-top:20px; }
+
+  /* ---------- FINAL CTA ---------- */
+  .final-cta{
+    background:var(--marigold); border-radius:28px; margin:0 28px;
+    padding:80px 40px; text-align:center;
+  }
+  .final-cta h2{ font-size:clamp(2rem, 4vw, 2.8rem); max-width:640px; margin:0 auto 18px; }
+  .final-cta p{ color:var(--ink); opacity:0.75; max-width:480px; margin:0 auto 34px; }
+  .final-cta .btn-primary{ background:var(--ink); }
+
+  /* ---------- FOOTER ---------- */
+  footer{ padding:80px 0 40px; }
+  .footer-grid{ display:grid; grid-template-columns:1.4fr 1fr 1fr 1fr; gap:40px; margin-bottom:60px; }
+  .footer-brand .logo{ margin-bottom:14px; }
+  .footer-brand p{ color:var(--muted); font-size:0.92rem; max-width:280px; }
+  .footer-col h4{ font-family:'IBM Plex Mono', monospace; font-size:0.75rem; text-transform:uppercase; letter-spacing:0.1em; margin-bottom:18px; color:var(--muted); font-weight:500;}
+  .footer-col ul li{ margin-bottom:12px; font-size:0.92rem; }
+  .footer-col ul li a:hover{ color:var(--emerald); }
+  .footer-bottom{
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;
+    padding-top:28px; border-top:1px solid var(--line);
+    font-size:0.82rem; color:var(--muted);
+  }
+  .footer-socials{ display:flex; gap:16px; }
+
+  /* reveal animation */
+  .reveal{ opacity:0; transform:translateY(24px); transition:opacity .7s ease, transform .7s ease; }
+  .reveal.in{ opacity:1; transform:translateY(0); }
+
+  @media (max-width:920px){
+    .hero-grid, .about-grid{ grid-template-columns:1fr; }
+    .stats-grid{ grid-template-columns:repeat(2,1fr); }
+    .feature-grid, .testi-grid{ grid-template-columns:1fr; }
+    .footer-grid{ grid-template-columns:1fr 1fr; }
+    .nav-links{ display:none; }
+    .menu-toggle{ display:block; }
+  }
+  @media (max-width:560px){
+    .footer-grid{ grid-template-columns:1fr; }
+    .journey{ margin:0 12px; padding:56px 20px; }
+    .final-cta{ margin:0 12px; padding:56px 24px; }
+    section{ padding:64px 0; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{ animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <nav>
+    <a href="#top" class="logo">Safe<span>Wander</span></a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#stories">Stories</a></li>
+      <li><a href="#about">About</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+    <div class="nav-cta">
+      <a href="#contact" class="btn btn-primary">Get Early Access</a>
+      <button class="menu-toggle" aria-label="Menu">☰</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="reveal in">
+        <div class="eyebrow">Built for solo women travellers in Pakistan</div>
+        <h1>Travel alone. <em>Never</em> feel alone.</h1>
+        <p class="lead">SafeWander keeps a trusted eye on every trip — from Lahore’s old city lanes to the valleys of Hunza — with live route tracking, verified stays, and a safety network that responds in seconds.</p>
+        <div class="hero-actions">
+          <a href="#contact" class="btn btn-light">Join the Waitlist</a>
+          <a href="#how-it-works" class="btn btn-ghost">See How It Works →</a>
+        </div>
+        <div class="hero-trust">
+          <div><b>10</b><br>Cities mapped</div>
+          <div><b>24/7</b><br>SOS response</div>
+          <div><b>4.8★</b><br>Beta tester rating</div>
+        </div>
+      </div>
+
+      <div class="hero-visual reveal in">
+        <div class="card-top">
+          <div class="status-chip"><span class="pulse-dot"></span> Live check-in active</div>
+          <div class="status-chip">🔋 Trip: Lahore → Bahria Town</div>
+        </div>
+        <div class="route-mock">
+          <svg viewBox="0 0 260 180" fill="none">
+            <path d="M20 150 C 70 150, 60 90, 110 90 S 170 40, 230 40" stroke="#E8A33D" stroke-width="3" stroke-dasharray="2 10" stroke-linecap="round"/>
+            <circle cx="20" cy="150" r="7" fill="#1F7A5C"/>
+            <circle cx="110" cy="90" r="5" fill="#F5F1F7"/>
+            <circle cx="230" cy="40" r="7" fill="#E8A33D"/>
+          </svg>
+        </div>
+        <div class="card-bottom">
+          <b>Trusted contact notified</b>
+          <p>Ayesha's mother receives live ETA updates until she checks in safely.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST STRIP -->
+  <div class="trust-strip">
+    <div class="wrap">
+      <div class="trust-label">Backed &amp; piloted with</div>
+      <div class="trust-marks">
+        <span>UMT Innovation Lab</span>
+        <span>Women Rise PK</span>
+        <span>SafeCity Network</span>
+        <span>Rahbar Helpline</span>
+        <span>TravelHer Community</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="wrap">
+      <div class="stats-grid reveal">
+        <div class="stat"><b>520+</b><span>Verified safe stays &amp; transport partners</span></div>
+        <div class="stat"><b>90 sec</b><span>Average SOS response time in pilot cities</span></div>
+        <div class="stat"><b>10</b><span>Pakistani cities mapped for launch</span></div>
+        <div class="stat"><b>1,200+</b><span>Women on the early-access waitlist</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">What SafeWander Does</div>
+        <h2>Every trip, mapped and watched over</h2>
+        <p>Four tools working quietly in the background so you can focus on the journey, not the worry.</p>
+      </div>
+      <div class="feature-grid reveal">
+        <div class="feature-card">
+          <div class="feature-icon">◎</div>
+          <h3>Live Route Tracking</h3>
+          <p>Share your real-time location and route with chosen contacts — visible only while your trip is active.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✆</div>
+          <h3>One-Tap SOS</h3>
+          <p>A single press alerts your trusted contacts and our local response network with your exact location.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✓</div>
+          <h3>Verified Stays &amp; Rides</h3>
+          <p>Book hotels, guesthouses, and transport that have been vetted and reviewed by other women travellers.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">◈</div>
+          <h3>Area Safety Scores</h3>
+          <p>Crowd-sourced safety ratings for neighbourhoods and routes, updated by the community in real time.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">✎</div>
+          <h3>Trip Journal</h3>
+          <p>Automatic check-in logs your contacts can see — no need to send "reached safely" texts manually.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">☎</div>
+          <h3>Helpline Integration</h3>
+          <p>Direct connection to local women's helplines and emergency services, one tap from anywhere in-app.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS / JOURNEY -->
+  <section id="how-it-works">
+    <div class="journey">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div class="eyebrow">The Journey</div>
+          <h2>From planning to arrival, in four stops</h2>
+          <p>SafeWander travels the route with you — here's what that looks like end to end.</p>
+        </div>
+        <div class="journey-steps reveal">
+          <div class="step">
+            <div class="stop-label">Stop 01 — Plan</div>
+            <h3>Map your route before you leave</h3>
+            <p>Enter your destination and travel dates. SafeWander suggests verified stays, safer routes, and local safety scores.</p>
+          </div>
+          <div class="step">
+            <div class="stop-label">Stop 02 — Connect</div>
+            <h3>Add your trusted circle</h3>
+            <p>Choose family or friends who'll receive live updates — they don't need the app to follow your trip.</p>
+          </div>
+          <div class="step">
+            <div class="stop-label">Stop 03 — Travel</div>
+            <h3>Check in as you go</h3>
+            <p>Automatic and manual check-ins keep your circle reassured without constant messaging back and forth.</p>
+          </div>
+          <div class="step">
+            <div class="stop-label">Stop 04 — Arrive</div>
+            <h3>Close the loop, safely</h3>
+            <p>One tap confirms you've arrived. If a check-in is missed, your circle and our response network are alerted instantly.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section id="stories">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <div class="eyebrow">Stories From the Road</div>
+        <h2>Women already travelling differently</h2>
+      </div>
+      <div class="testi-grid reveal">
+        <div class="testi-card">
+          <p class="quote">"I took the bus to Hunza alone for the first time. My mother tracked every stop from home — that alone changed her mind about letting me travel solo."</p>
+          <div class="testi-person">
+            <div class="avatar" style="background:var(--emerald);">S</div>
+            <div><b>Sana K.</b><span>Student, Islamabad</span></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <p class="quote">"The area safety scores saved me from booking a guesthouse in the wrong part of Karachi. Small feature, huge difference."</p>
+          <div class="testi-person">
+            <div class="avatar" style="background:var(--marigold);">F</div>
+            <div><b>Fatima R.</b><span>Freelance designer, Karachi</span></div>
+          </div>
+        </div>
+        <div class="testi-card">
+          <p class="quote">"I used the SOS button once, as a test on a work trip. A local partner called back within two minutes. That's when I trusted it fully."</p>
+          <div class="testi-person">
+            <div class="avatar" style="background:var(--rose);">N</div>
+            <div><b>Noor A.</b><span>Marketing exec, Lahore</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / MISSION -->
+  <section id="about">
+    <div class="wrap about-grid">
+      <div class="about-visual reveal">
+        <p class="quote-big">"Safety shouldn't be the reason a woman stays home. It should be the reason she goes further."</p>
+      </div>
+      <div class="about-copy reveal">
+        <div class="eyebrow">Our Mission</div>
+        <h2 style="margin-bottom:20px;">Built by women who wanted to travel their own country</h2>
+        <p>SafeWander started as a university project after one too many trips cancelled over safety worries. We realised the tools — maps, ride apps, hotel bookings — already existed. What was missing was a layer of trust built specifically around how women actually travel in Pakistan.</p>
+        <p>We work with local safety networks, verified accommodation partners, and a growing community of women who review routes and stays honestly, so the next traveller doesn't have to guess.</p>
+        <div class="signature-line">— Your journey, always in view.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section>
+    <div class="wrap">
+      <div class="final-cta reveal" id="contact">
+        <div class="eyebrow" style="justify-content:center; color:var(--ink);">Let's Get You Moving</div>
+        <h2>Be the first to travel with SafeWander</h2>
+        <p>We're onboarding our first cities now. Join the waitlist and we'll notify you the moment SafeWander launches near you.</p>
+        <a href="mailto:hello@safewander.pk" class="btn btn-primary">Join the Waitlist</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#top" class="logo">Safe<span>Wander</span></a>
+        <p>Solo travel safety for women, built for the roads, cities, and valleys of Pakistan.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#stories">Stories</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About Us</a></li>
+          <li><a href="#contact">Contact</a></li>
+          <li><a href="#top">Careers</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Get In Touch</h4>
+        <ul>
+          <li><a href="mailto:hello@safewander.pk">hello@safewander.pk</a></li>
+          <li><a href="tel:+924211234567">+92 42 1123 4567</a></li>
+          <li>Sialkot, Pakistan</li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 SafeWander. A student project for Professional Practices, UMT Sialkot.</span>
+      <div class="footer-socials">
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Facebook</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // scroll reveal
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  revealEls.forEach(el=> io.observe(el));
+
+  // mobile menu (simple toggle of nav-links display)
+  const toggle = document.querySelector('.menu-toggle');
+  const links = document.querySelector('.nav-links');
+  toggle.addEventListener('click', ()=>{
+    const open = links.style.display === 'flex';
+    links.style.display = open ? 'none' : 'flex';
+    links.style.cssText += open ? '' : 'position:absolute; top:64px; left:0; right:0; background:var(--paper); flex-direction:column; padding:20px 28px; gap:16px; border-bottom:1px solid var(--line);';
+  });
+</script>
+
+</body>
+</html>
